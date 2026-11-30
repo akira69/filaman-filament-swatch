@@ -34,6 +34,9 @@ async function open(options={}){
    return respond({currency:options.currency||'EUR'},options.currencyFailed?503:200);
   }
   if(u.pathname.startsWith('/api/v1/')){
+   if(options.catalogColors && u.pathname==='/api/v1/colors/discovery/snapshot'){
+    return respond({items:options.catalogColors.map(([name, hex_code],i)=>({id:i+1,name,hex_code,usage_count:0}))});
+   }
    if(options.catalogSnapshot && u.pathname==='/api/v1/colors/discovery/snapshot'){
     const etag = `"catalog-${options.catalogSnapshot}"`;
     if (options.denyCatalog) return respond({},403);
@@ -892,6 +895,56 @@ test('native color sidebar narrows cards, filters all stops, restores state, and
  }finally{await close();}
 });
 
+
+test('hue sort keeps reds together and follows the active wheel arc',async()=>{
+ const catalogColors=[
+  ['Gray','#808080'],['Pure red','#FF0000'],['White','#FFFFFF'],['Black','#000000'],
+  ['Blue','#0000FF'],['Red near 360','#FF0020'],['Orange red','#E62216'],['Rose tint','#F9C1BD'],
+  ['Near neutral','#E8E2E2'],['Transparent red','#FF000000'],['Pink at 320','#FF00AA'],
+  ['Muted violet-red','#E8E2E4'],
+ ];
+ const {page,close}=await open({catalogColors,query:'&mode=catalog'});try{
+  const sort='.col-color .fm-header-sort-trigger';
+  const order=()=>page.$$eval('.minimap-dot',dots=>dots.map(dot=>dot.title));
+  await page.waitForSelector(sort);
+  await page.click(sort);
+  const colors=['Red near 360','Pure red','Orange red','Rose tint','Blue','Pink at 320'];
+  const neutrals=['Gray','White','Black','Near neutral','Transparent red','Muted violet-red'];
+  assert.deepEqual(await order(),[...colors,...neutrals]);
+  await page.click(sort);
+  assert.deepEqual(await order(),[...colors.toReversed(),...neutrals]);
+  await page.click(sort);
+  await page.click('[data-color-search]');
+  await page.click('.swatch-color-panel [data-color-preset="red"]');
+  const filtered=['Pink at 320','Red near 360','Pure red','Orange red','Rose tint'];
+  await page.waitForFunction(()=>document.querySelectorAll('.minimap-dot').length===5);
+  assert.deepEqual(await order(),filtered);
+  assert.deepEqual(await page.$$eval('.card-name',cards=>cards.map(card=>card.textContent.trim())),filtered);
+  await page.focus('.swatch-color-panel [data-color-field="saturationFrom"]');
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowRight');
+  await page.waitForFunction(()=>document.querySelectorAll('.minimap-dot').length===7);
+  assert.deepEqual(await order(),['Pink at 320','Muted violet-red','Red near 360','Pure red','Near neutral','Orange red','Rose tint']);
+ }finally{await close();}
+});
+
+for(const {name,gradient,preset} of [
+ {name:'filtered hue sorting uses the matching stop of a multicolor filament',gradient:true,preset:'blue'},
+ {name:'a transparent matching stop does not hide a visible hue on the same filament',gradient:false,preset:'red'},
+])test(name,async()=>{
+ const {page,close}=await open({gradient});try{
+  const sort='.col-color .fm-header-sort-trigger';
+  await page.waitForSelector(sort);
+  await page.click(sort);
+  if(gradient)await page.click(sort);
+  await page.click('[data-color-search]');
+  await page.click(`.swatch-color-panel [data-color-preset="${preset}"]`);
+  if(preset==='red')await page.click('.swatch-color-panel [data-color-harmony="triadic"]');
+  await page.click('.swatch-color-panel input[type=checkbox]');
+  await page.waitForFunction(()=>document.querySelectorAll('.card-name').length===2);
+  assert.deepEqual(await page.$$eval('.card-name',cards=>cards.map(card=>card.textContent.trim())),['Red pair','Blue']);
+ }finally{await close();}
+});
 
 test('header selections replace legacy facet URLs and show restored choices',async()=>{
  const {page,close}=await open({query:'&m=PLA'});try{

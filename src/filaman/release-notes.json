@@ -1,9 +1,9 @@
 {
-  "version": "1.2.0",
-  "date": "2026-11-23",
+  "version": "1.2.1",
+  "date": "2026-11-30",
   "body": {
-    "en": "Inventory and the color library now share column filters and sorting. Open Color search for a docked sidebar on desktop or a dialog on mobile, with hue, harmony, and opacity controls. Add color opens FilaMan’s existing editor without leaving Swatch. The new illustrated guide explains the buttons and color harmonies. Swatch follows FilaMan’s language setting, the pinned palette opens correctly, and trash buttons clearly remove pinned items.",
-    "de": "Inventar und Farbbibliothek verwenden jetzt dieselben Spaltenfilter und Sortierfunktionen. Die Farbsuche öffnet auf dem Desktop eine Seitenleiste und auf Mobilgeräten einen Dialog mit Farbton-, Harmonie- und Deckkraftreglern. Farben lassen sich mit dem vorhandenen FilaMan-Editor hinzufügen, ohne Swatch zu verlassen. Die neue Anleitung mit Symbolen erklärt die Schaltflächen und Farbharmonien. Swatch übernimmt die Spracheinstellung von FilaMan, die angeheftete Palette öffnet sich korrekt und Papierkorbschaltflächen entfernen angeheftete Einträge.",
-    "fr": "L’inventaire et la bibliothèque de couleurs partagent désormais les filtres de colonnes et le tri. La recherche de couleurs ouvre un panneau latéral sur ordinateur et une boîte de dialogue sur mobile, avec des réglages de teinte, d’harmonie et d’opacité. Ajoutez une couleur avec l’éditeur existant de FilaMan sans quitter Swatch. Le nouveau guide illustré explique les boutons et les harmonies de couleurs. Swatch suit la langue de FilaMan, la palette épinglée s’ouvre correctement et les boutons de corbeille retirent les éléments épinglés."
+    "en": "Hue sorting keeps adjacent reds together across 0°. Filtered results follow the selected hue arc. Retry reloads the native color controls after a temporary loading failure.",
+    "de": "Beim Sortieren nach Farbton bleiben benachbarte Rottöne über die 0°-Grenze hinweg zusammen. Gefilterte Ergebnisse folgen dem gewählten Farbtonbogen. Nach einem vorübergehenden Ladefehler lädt „Erneut versuchen“ die Farbsteuerung neu.",
+    "fr": "Le tri par teinte regroupe les rouges voisins de part et d’autre de 0°. Les résultats filtrés suivent l’arc de teinte sélectionné. En cas d’échec temporaire du chargement, le bouton Réessayer recharge les commandes de couleur."
   }
 }

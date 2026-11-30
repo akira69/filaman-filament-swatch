@@ -84,6 +84,17 @@ export function getHue(hex: string): number {
   return hue;
 }
 
+export function getHueSortValue(hex: string, start: number, includeMuted: boolean): number | null {
+  const color = normalizeColor(hex);
+  if (!color || color.alpha === 0) return null;
+  const { r, g, b } = hexToRgb(color.rgbHex);
+  const max = Math.max(r, g, b);
+  const delta = max - Math.min(r, g, b);
+  // Match the wheel presets' 10% HSV saturation floor for chromatic colors.
+  if (delta === 0 || (!includeMuted && delta / max < 0.1)) return null;
+  return (getHue(color.rgbHex) - start + 360) % 360;
+}
+
 /**
  * Gets comprehensive color metrics: luminance, lightness, and hue
  */

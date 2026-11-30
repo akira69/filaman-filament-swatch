@@ -4,7 +4,7 @@ import {readDiscoveryState,saveDiscoveryState} from '../filaman/discovery-state'
 import type {Router} from 'vue-router';
 import { NativeApiError, loadInventory, loadCatalog } from '../api/filaman';
 import { nativeFilters, readColumnFilters, matchesDiscoveryColumns } from '../filaman/color-search';
-import { getColorMetrics } from '../lib/colorUtils';
+import { getColorMetrics, getHueSortValue } from '../lib/colorUtils';
 import type { DiscoveryItem, DiscoveryMode, InventoryItem } from '../types/discovery';
 
 // Optional inventory projections keep upstream views small; catalog records never invent them.
@@ -160,11 +160,31 @@ function createFilamentsComposable() {
       parent.document.removeEventListener('visibilitychange', refreshVisible);
     });
   }
+  const columns = computed(() => {
+    const module = nativeFilters.value;
+    return module ? readColumnFilters(filters.columnFilters, mode.value, module) : {};
+  });
   const sorted=computed(()=>{
     const direction = filters.sortDir === 'desc' ? -1 : 1;
     const field = filters.sortField;
     const items = allFilaments.value;
-    if (field === 'hue' || field === 'luminance' || field === 'lightness') {
+    if (field === 'hue') {
+      const color = columns.value.color;
+      const arc = color?.type === 'color' && color.mode === 'color' ? color : undefined;
+      // Put the seam before red, or at the start of the selected partial arc.
+      const start = arc && Math.abs(arc.hueTo - arc.hueFrom) < 360
+        ? (arc.hueFrom % 360 + 360) % 360 : 345;
+      return items.map(item => {
+        for (const hex of item.multiColorHexes ?? [item.colorHex]) {
+          if (arc && item.multiColorHexes && !nativeFilters.value?.matchesColumnFilter(hex, arc)) continue;
+          const value = getHueSortValue(hex, start, !!arc);
+          if (value !== null) return {item, value};
+        }
+        return {item, value: null};
+      }).sort((a, b) => Number(a.value === null) - Number(b.value === null)
+        || direction * ((a.value ?? 0) - (b.value ?? 0))).map(entry => entry.item);
+    }
+    if (field === 'luminance' || field === 'lightness') {
       return items.map(item => ({item, value:getColorMetrics(item.colorHex)[field]}))
         .sort((a,b) => direction*(a.value-b.value)).map(entry => entry.item);
     }
@@ -175,9 +195,8 @@ function createFilamentsComposable() {
     const search = filters.search.toLowerCase();
     const module=nativeFilters.value;
     if(filters.columnFilters&&!module)return [];
-    const columns=module?readColumnFilters(filters.columnFilters,mode.value,module):{};
     return sorted.value.filter(item=>{
-    if(!matchesDiscoveryColumns(item,columns,module,filters))return false;
+    if(!matchesDiscoveryColumns(item,columns.value,module,filters))return false;
     if(filters.color!=='all' && item.colorHex.toLowerCase()!==filters.color.toLowerCase())return false;
     if(filters.colorType!=='all' && (filters.colorType==='multi') !== (item.colors.length>1))return false;
     if(item.kind==='inventory') {

@@ -18,10 +18,14 @@ export type NativeFilterModule={
 };
 export const nativeFilters=shallowRef<NativeFilterModule>();
 let pending:Promise<NativeFilterModule>|undefined;
+let importAttempt=0;
 export function loadNativeFilters():Promise<NativeFilterModule>{
  return pending??=(async()=>{
   const base=import.meta.env.BASE_URL;
-  const module=await import(/* @vite-ignore */ `${base}filaman-native/color-search.js`) as NativeFilterModule;
+  // Browsers cache a failed module import for its URL until the page reloads.
+  const suffix=importAttempt ? `?retry=${importAttempt}` : '';
+  const module=await import(/* @vite-ignore */ `${base}filaman-native/color-search.js${suffix}`)
+   .catch(error=>{importAttempt++;throw error;}) as NativeFilterModule;
   const link=document.createElement('link');link.rel='stylesheet';link.href=`${base}filaman-native/color-search.css`;
   await new Promise<void>((resolve,reject)=>{link.onload=()=>resolve();link.onerror=()=>{link.remove();reject(Error('Native color controls unavailable'));};document.head.append(link);});
   nativeFilters.value=module;return module;

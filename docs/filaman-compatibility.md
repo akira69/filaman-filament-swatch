@@ -26,7 +26,7 @@ to run the shared-wheel browser test with `npm test`.
 No FilaMan database migrations, SpoolmanAPI plugin, external catalog service
 or analytics is required by this edition.
 
-## FilaMan Swatch 1.2.0 requirement
+## FilaMan Swatch 1.2.x requirement
 
 This release requires FilaMan 2.4.0 or later. Add color opens the existing
 `/filaments/colors/` editor inside a same-origin iframe, retaining the host’s

@@ -1,9 +1,9 @@
 {
-  "version": "1.2.1",
-  "date": "2026-11-30",
+  "version": "1.2.2",
+  "date": "2026-12-01",
   "body": {
-    "en": "Hue sorting keeps adjacent reds together across 0°. Filtered results follow the selected hue arc. Retry reloads the native color controls after a temporary loading failure.",
-    "de": "Beim Sortieren nach Farbton bleiben benachbarte Rottöne über die 0°-Grenze hinweg zusammen. Gefilterte Ergebnisse folgen dem gewählten Farbtonbogen. Nach einem vorübergehenden Ladefehler lädt „Erneut versuchen“ die Farbsteuerung neu.",
-    "fr": "Le tri par teinte regroupe les rouges voisins de part et d’autre de 0°. Les résultats filtrés suivent l’arc de teinte sélectionné. En cas d’échec temporaire du chargement, le bouton Réessayer recharge les commandes de couleur."
+    "en": "The Swatch header uses the painter’s palette logo, and Color Library matches FilaMan’s sidebar. Color search sits next to Hue on desktop and above the column headers on phones. The wider guide shows the new layout and uses a slim scrollbar when needed.",
+    "de": "Die Swatch-Kopfzeile zeigt das Palettenlogo und die Farbbibliothek verwendet das Symbol der FilaMan-Seitenleiste. Die Farbsuche steht auf dem Desktop neben Farbwinkel und auf dem Smartphone über den Spaltenüberschriften. Die breitere Anleitung erklärt die neue Anordnung und nutzt bei Bedarf eine schmale Bildlaufleiste.",
+    "fr": "L’en-tête de Swatch affiche le logo en forme de palette et la bibliothèque de couleurs reprend l’icône de la barre latérale de FilaMan. La recherche de couleurs se trouve à côté de Teinte sur ordinateur et au-dessus des en-têtes de colonnes sur téléphone. Le guide élargi présente la nouvelle disposition et affiche une barre de défilement fine si nécessaire."
   }
 }

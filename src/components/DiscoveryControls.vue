@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n';
 import { GalleryHorizontal, LayoutGrid, Plus, ChevronLeft, ChevronRight } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
-import ColorLibraryIcon from './ColorLibraryIcon.vue';
+import ColorWheelIcon from './ColorWheelIcon.vue';
 import ClearFilterIcon from './ClearFilterIcon.vue';
 import { type DiscoveryFilters, type FilamentCard } from '@/composables/useFilaments';
 import { filterKeys,loadNativeFilters,readColumnFilters,type NativeFilterModule,type ColumnFilter,type HeaderDefinition } from '@/filaman/color-search';
@@ -93,8 +93,8 @@ onMounted(load);onBeforeUnmount(()=>{abort?.abort();closeEditor?.();});
     <th class="native-color-anchor" hidden/>
    </tr></thead></table>
   </div>
+  <button type="button" data-color-search class="color-search-button" :aria-expanded="open" aria-controls="color-search-input" :disabled="!ready" @click="emit('toggleColor')"><ColorWheelIcon class="size-[19px]"/><span>{{t('discovery.colorSearch')}}</span><span v-if="columns().color || filters.color!=='all'" class="size-1.5 rounded-full bg-current"/><component :is="open?ChevronLeft:ChevronRight" :size="15" aria-hidden="true"/></button>
   <Button v-if="active" data-clear-filters variant="ghost" size="sm" :aria-label="t('actions.clearFilters')" :title="t('actions.clearFilters')" @click="emit('clear')"><ClearFilterIcon/><span class="clear-filter-label">{{t('actions.clearFilters')}}</span></Button>
-  <button type="button" data-color-search class="color-search-button" :aria-expanded="open" aria-controls="color-search-input" :disabled="!ready" @click="emit('toggleColor')"><ColorLibraryIcon :size="19"/><span>{{t('discovery.colorSearch')}}</span><span v-if="columns().color || filters.color!=='all'" class="size-1.5 rounded-full bg-current"/><component :is="open?ChevronLeft:ChevronRight" :size="15" aria-hidden="true"/></button>
  </div>
  <p v-if="error" class="text-sm text-muted-foreground" role="alert">{{t('discovery.controlsUnavailable')}} <Button variant="ghost" size="sm" @click="ready?addColor():load()">{{t('app.retry')}}</Button></p>
  <Teleport v-if="addColorHost" :to="addColorHost"><Button v-if="mode==='catalog'" data-add-color variant="outline" size="sm" :aria-label="t('discovery.addColor')" :title="t('discovery.addColor')" :disabled="editorOpen" @click="addColor"><Plus :size="15" aria-hidden="true"/><span class="hidden sm:inline">{{t('discovery.addColor')}}</span></Button></Teleport>
@@ -108,7 +108,7 @@ onMounted(load);onBeforeUnmount(()=>{abort?.abort();closeEditor?.();});
 .discovery-headers th:last-of-type{padding-right:0}.discovery-headers th[hidden]{display:none}
 .discovery-headers .fm-header-filter-wrap{display:flex;margin-left:0}
 .discovery-headers .fm-header-filter-wrap button{padding:2px}
-.discovery-view-modes{display:flex;gap:3px;flex:none;margin-inline-end:20px}.discovery-controls>[data-clear-filters]{flex:none}.color-search-button{flex:none;margin-left:auto;}
+.discovery-view-modes{display:flex;gap:3px;flex:none;margin-inline-end:20px}.discovery-controls>[data-clear-filters],.color-search-button{flex:none}
 .color-search-button{display:flex;align-items:center;gap:8px;min-height:36px;border:1px solid color-mix(in srgb,var(--primary) 55%,var(--border));border-radius:8px;background:color-mix(in srgb,var(--primary) 16%,var(--background));color:var(--foreground);padding:6px 11px;font-size:12px;font-weight:600;white-space:nowrap}
 .color-search-button[aria-expanded=true]{background:color-mix(in srgb,var(--primary) 30%,var(--background))}.color-search-button:disabled{opacity:.4}.color-search-button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
 @media(max-width:700px){.discovery-view-modes{margin-inline-end:0}.discovery-controls{gap:8px;flex-wrap:wrap}.discovery-header-scroll{order:5;flex-basis:100%}.discovery-controls .clear-filter-label{display:none}.color-search-button{gap:6px;padding:6px 9px}}

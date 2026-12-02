@@ -2,8 +2,7 @@
 import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { Icon } from '@iconify/vue';
-import ColorLibraryIcon from './ColorLibraryIcon.vue';
-import { BookOpen } from 'lucide-vue-next';
+import { BookOpen, Palette } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 
 
@@ -44,7 +43,7 @@ const handleOpenChangelog = () => {
     <div class="app-navbar-inner px-3 sm:px-6 py-2 sm:py-3 flex items-center justify-between gap-3 sm:gap-4">
       <button type="button" class="app-brand flex shrink-0 items-center gap-2 rounded focus-visible:outline-2 focus-visible:outline-[var(--ring)]"
         :aria-label="t('pluginInfo.title')" :title="t('pluginInfo.title')" aria-haspopup="dialog" @click="emit('openAbout')">
-        <ColorLibraryIcon :size="20" aria-hidden="true" />
+        <Palette :size="20" class="shrink-0 text-primary" aria-hidden="true" />
         <span class="hidden sm:inline font-semibold text-[rgb(var(--text))] text-base">{{ appTitle }}</span>
       </button>
 

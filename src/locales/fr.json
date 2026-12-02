@@ -161,12 +161,12 @@
     "description": "Explorez les filaments et les couleurs de votre inventaire FilaMan."
   },
   "guide": {
-    "title": "Guide Filaman Swatch",
+    "title": "Guide FilaMan Swatch",
     "description": "Explorez les couleurs, comparez les filaments et créez une palette.",
     "browseTitle": "Inventaire et bibliothèque de couleurs",
     "browse": "L’inventaire affiche vos filaments FilaMan et leurs bobines. La bibliothèque de couleurs affiche toutes les couleurs enregistrées dans la bibliothèque FilaMan, y compris celles sans filament associé.",
     "filterTitle": "Rechercher, filtrer et trier",
-    "filter": "Utilisez les flèches de tri et les icônes de filtre près des en-têtes. Recherche de couleurs ouvre un panneau avec recherche textuelle, préréglages et roue FilaMan. Les résultats sont immédiats ; fermer le panneau conserve les filtres. Effacer les filtres efface les filtres et la recherche.",
+    "filter": "Ouvrez Recherche de couleurs à côté de Teinte sur ordinateur, ou au-dessus des en-têtes sur mobile. Vous y trouverez la recherche textuelle, les préréglages et la roue FilaMan. Les résultats s’actualisent immédiatement et les filtres restent actifs à la fermeture. Les icônes des en-têtes permettent de trier ou de filtrer. Effacer les filtres réinitialise les filtres et la recherche.",
     "viewsTitle": "Grille et carrousel",
     "views": "La grille affiche plusieurs cartes. Le carrousel permet de les parcourir horizontalement. Les deux boutons au-dessus des résultats changent la vue.",
     "detailsTitle": "Détails et liens FilaMan",

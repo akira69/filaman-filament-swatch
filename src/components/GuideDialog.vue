@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import ColorLibraryIcon from "@/components/ColorLibraryIcon.vue";
+import ColorWheelIcon from "@/components/ColorWheelIcon.vue";
 import { useI18n } from 'vue-i18n';
-import { ArrowDown, ArrowLeftRight, ArrowUp, Blend, BookOpen, Bookmark, Boxes, CircleDot, GalleryHorizontal, LayoutGrid, Pin, PinOff, Search, Split, Trash2, Triangle } from 'lucide-vue-next';
+import { ArrowDown, ArrowLeftRight, ArrowUp, Blend, BookOpen, Bookmark, Boxes, CircleDot, GalleryHorizontal, LayoutGrid, Palette, Pin, PinOff, Search, Split, Trash2, Triangle } from 'lucide-vue-next';
 import { harmonyModes } from '@/filaman/color-harmonies';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -12,7 +13,7 @@ const { t } = useI18n();
 const sections = ['browse', 'filter', 'views', 'details', 'harmonies', 'palette'];
 const sectionControls = {
   browse: [[Boxes, 'discovery.inventory'], [ColorLibraryIcon, 'discovery.catalog']],
-  filter: [[Search, 'search.label'], [ColorLibraryIcon, 'discovery.colorSearch'], [ArrowUp, 'help.ascending'], [ArrowDown, 'help.descending']],
+  filter: [[Search, 'search.label'], [ColorWheelIcon, 'discovery.colorSearch'], [ArrowUp, 'help.ascending'], [ArrowDown, 'help.descending']],
   views: [[LayoutGrid, 'actions.viewBoard'], [GalleryHorizontal, 'actions.viewCarousel']],
   palette: [[Pin, 'actions.pin'], [PinOff, 'actions.unpin'], [Bookmark, 'actions.openPalette'], [Trash2, 'actions.clearPalette']],
 } as const;
@@ -21,18 +22,21 @@ const modeIcons = { similar: CircleDot, complementary: ArrowLeftRight, analogous
 
 <template>
   <Dialog :open="isOpen" @update:open="value => { if (!value) emit('close'); }">
-    <DialogContent class="max-h-[90dvh] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:max-w-4xl" :show-close-button="false"
+    <DialogContent class="max-h-[90dvh] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:max-h-[calc(100dvh-2rem)] sm:max-w-[min(calc(100%-2rem),76rem)]" :show-close-button="false"
       @close-auto-focus="event => { event.preventDefault(); trigger?.focus(); }">
-      <DialogHeader class="border-b px-5 py-5 text-left sm:px-7">
-        <DialogTitle class="flex items-center gap-3 text-xl leading-tight sm:text-2xl">
-          <span class="rounded-lg bg-primary/10 p-2 text-primary"><BookOpen class="size-5" aria-hidden="true" /></span>
-          {{ t('guide.title') }}
-        </DialogTitle>
+      <DialogHeader class="border-b px-5 py-5 text-left sm:px-7 sm:py-4">
+        <div class="flex items-center justify-between gap-3">
+          <DialogTitle class="flex items-center gap-3 text-xl leading-tight sm:text-2xl">
+            <span class="rounded-lg bg-primary/10 p-2 text-primary"><BookOpen class="size-5" aria-hidden="true" /></span>
+            {{ t('guide.title') }}
+          </DialogTitle>
+          <Palette class="guide-logo size-6 shrink-0 text-primary sm:size-7" aria-hidden="true" />
+        </div>
         <DialogDescription class="leading-relaxed">{{ t('guide.description') }}</DialogDescription>
       </DialogHeader>
       <div class="guide-body min-h-0 overflow-y-auto px-5 sm:px-7">
         <section v-for="section in sections" :key="section" :data-guide-section="section"
-          class="guide-section grid gap-3 border-b py-6 last:border-b-0 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
+          class="guide-section grid gap-3 border-b py-5 last:border-b-0 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-x-6 sm:gap-y-4 sm:py-3">
           <h3 class="text-left text-base font-semibold leading-snug">
             {{ t(`guide.${section}Title`) }}
           </h3>
@@ -46,7 +50,7 @@ const modeIcons = { similar: CircleDot, complementary: ArrowLeftRight, analogous
             </ul>
           </div>
           <div v-if="section === 'harmonies'" class="text-sm leading-relaxed sm:col-span-2">
-            <dl class="space-y-5">
+            <dl class="space-y-3">
               <div v-for="mode in harmonyModes" :key="mode" :data-color-lesson="mode"
                 class="grid gap-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
                 <dt class="flex items-start gap-2 font-medium sm:justify-end sm:text-right">
@@ -59,9 +63,18 @@ const modeIcons = { similar: CircleDot, complementary: ArrowLeftRight, analogous
           </div>
         </section>
       </div>
-      <div class="guide-footer flex justify-end border-t px-5 py-4 sm:px-7">
+      <div class="guide-footer flex justify-end border-t px-5 py-4 sm:px-7 sm:py-3">
         <DialogClose as-child><Button class="w-full shrink-0 sm:w-auto">{{ t('actions.close') }}</Button></DialogClose>
       </div>
     </DialogContent>
   </Dialog>
 </template>
+
+<style scoped>
+.guide-body {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 65%, transparent) transparent;
+  scrollbar-gutter: stable;
+}
+</style>

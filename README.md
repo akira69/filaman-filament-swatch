@@ -38,7 +38,7 @@ All screenshots use sample inventory in FilaMan's dark theme.
 
 **FilaMan Swatch 1.2.x requires FilaMan 2.4.0 or later.** Add color opens the host’s native Color Library dialog, including its improved RGB/color-wheel picker when available.
 
-1. Download `filament-swatch-1.2.0.zip` from the [1.2.0 release](https://github.com/akira69/filaman-filament-swatch/releases/tag/filaman-v1.2.0).
+1. Download `filament-swatch-1.2.2.zip` from the [1.2.2 release](https://github.com/akira69/filaman-filament-swatch/releases/tag/filaman-v1.2.2).
 2. In FilaMan, open **Admin → Plugins** and upload the ZIP.
 3. Open **FilaMan Swatch** from the sidebar.
 
@@ -90,7 +90,7 @@ python -m unittest discover -s tests
 Release tag must match bundled notes:
 
 ```bash
-python scripts/package-filaman-plugin.py filaman-v1.2.1
+python scripts/package-filaman-plugin.py filaman-v1.2.2
 ```
 
 ## Upstream Updates

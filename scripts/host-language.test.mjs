@@ -43,7 +43,7 @@ for (const language of ['en','de','fr']) test(`${language}: visible palette, rel
 
 // User-facing terminology follows FilaMan; the persisted API mode remains `catalog`.
 test('Color library labels and guide describe all registered colors', () => {
-  assert.equal(catalogs.en.discovery.catalog, 'Color library');
+  assert.equal(catalogs.en.discovery.catalog, 'Color Library');
   assert.equal(catalogs.de.discovery.catalog, 'Farbbibliothek');
   assert.equal(catalogs.fr.discovery.catalog, 'Bibliothèque de couleurs');
   assert.match(catalogs.en.guide.browse, /all colors registered in FilaMan’s Color Library/);

@@ -479,12 +479,12 @@
     "unspecified": "Nicht angegeben"
   },
   "guide": {
-    "title": "Filaman Swatch Anleitung",
+    "title": "FilaMan Swatch Anleitung",
     "description": "Farben entdecken, Filamente vergleichen und eine Palette zusammenstellen.",
     "browseTitle": "Inventar und Farbbibliothek",
     "browse": "Das Inventar zeigt deine FilaMan-Filamente und zugehörigen Spulen. Die Farbbibliothek zeigt alle Farben aus der FilaMan-Farbbibliothek, auch Farben ohne zugeordnetes Filament.",
     "filterTitle": "Suchen, filtern und sortieren",
-    "filter": "Nutze die Sortierpfeile und Filtersymbole neben den Ergebnisüberschriften. Farbsuche öffnet eine Seitenleiste mit Textsuche, Farbvorgaben und dem FilaMan-Farbrad. Ergebnisse aktualisieren sich sofort; beim Schließen bleiben die Filter erhalten. Filter leeren setzt Filter und Suche zurück.",
+    "filter": "Öffne die Farbsuche neben Farbwinkel auf dem Desktop oder oberhalb der Spaltenüberschriften auf dem Smartphone. Sie bietet Textsuche, Farbvorgaben und das FilaMan-Farbrad. Die Ergebnisse aktualisieren sich sofort und beim Schließen bleiben die Filter erhalten. Die Symbole in den Spaltenüberschriften sortieren oder filtern. Filter leeren setzt Filter und Suche zurück.",
     "viewsTitle": "Raster und Karussell",
     "views": "Das Raster zeigt mehrere Karten nebeneinander. Im Karussell blätterst du horizontal durch die Karten. Mit den beiden Ansichtsschaltflächen über den Ergebnissen wechselst du die Darstellung.",
     "detailsTitle": "Details und FilaMan-Links",

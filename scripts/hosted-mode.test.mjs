@@ -133,7 +133,7 @@ test('native inventory, search, header filters, catalog and navigation',async()=
  await page.waitForSelector('.col-material .fm-header-filter-trigger');await page.click('.col-material .fm-header-filter-trigger');await page.waitForSelector('[data-value="PETG"]');await page.click('[data-value="PETG"]');await page.click('.fm-header-filter-panel.open .fm-btn-primary');
  await page.waitForFunction(()=>document.querySelectorAll('.card-name').length===1);
  await page.click('[data-clear-filters]');await page.waitForFunction(()=>document.querySelectorAll('.card-name').length===3);
- await click(page,'Color library');await page.waitForFunction(()=>document.body.innerText.includes('Transparent'));
+ await click(page,'Color Library');await page.waitForFunction(()=>document.body.innerText.includes('Transparent'));
  if(process.env.CAPTURE_SWATCH)await page.screenshot({path:process.env.CAPTURE_SWATCH+'/catalog.png',fullPage:true});
  assert.equal(await page.$('.card-sub'),null);assert.equal(new URL(page.url()).searchParams.get('mode'),'catalog');
  await page.reload({waitUntil:'networkidle0'});assert.equal(await page.$$eval('.card-name',x=>x.length),3);
@@ -189,11 +189,11 @@ test('invalid config fails closed without inventory requests',async()=>{
 
 test('router history restores destination filters and catalog survives reload',async()=>{
  const {page,close}=await open();try{
- await click(page,'Color library');await typeSearch(page,'Transparent');
+ await click(page,'Color Library');await typeSearch(page,'Transparent');
  await click(page,'Inventory');await typeSearch(page,'Blue');
  await page.goBack();await page.waitForFunction(()=>new URL(location.href).searchParams.get('q')==='Transparent');
  await page.goBack();await page.waitForFunction(()=>document.querySelectorAll('.card-name').length===3);assert.equal((new URL(page.url()).searchParams.get('q')??''),'');
- await click(page,'Color library');await page.reload({waitUntil:'networkidle0'});assert.equal(new URL(page.url()).searchParams.get('mode'),'catalog');assert.ok(await page.evaluate(()=>document.body.innerText.includes('Transparent')));
+ await click(page,'Color Library');await page.reload({waitUntil:'networkidle0'});assert.equal(new URL(page.url()).searchParams.get('mode'),'catalog');assert.ok(await page.evaluate(()=>document.body.innerText.includes('Transparent')));
  }finally{await close();}
 });
 test('revoked inventory clears open details and cached projections',async()=>{
@@ -568,7 +568,7 @@ for(const failProfileAfterDenial of [false,true])test(`focus removes revoked inv
   await page.$eval('[id="board-card-filament:17"] .pin-btn',button=>button.click());
   await page.waitForSelector('.palette-panel .chip-name');
   await page.$eval('.palette-header button',button=>button.click());
-  await click(page,'Color library');
+  await click(page,'Color Library');
   await page.waitForSelector('[id="board-card-color:17"]');
   Object.assign(options,{denyInventory:true,failProfileAfterDenial});
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));
@@ -582,7 +582,7 @@ for(const denyCatalog of [false,true])test(`a session change during catalog pagi
  const options={};const {page,close}=await open(options);try{
   options.switchDuringCatalog=true;
   options.denyCatalog=denyCatalog;
-  await click(page,'Color library');
+  await click(page,'Color Library');
   await page.waitForFunction(()=>sessionStorage.getItem('filaman-swatch:discovery:2')!==null,{timeout:5000});
   assert.equal(await page.$eval('#discovery-tab-inventory',e=>e.getAttribute('aria-selected')),'true');
  }finally{await close();}
@@ -593,7 +593,7 @@ test('a saved inventory pin can open its details after reloading in catalog',asy
   await page.$eval('[id="board-card-filament:17"] .pin-btn',e=>e.click());
   await page.waitForSelector('.palette-panel .chip-name');
   await page.$eval('.palette-header button',e=>e.click());
-  await click(page,'Color library');
+  await click(page,'Color Library');
   await page.reload({waitUntil:'networkidle0'});
   await page.waitForSelector('.palette-chip',{timeout:5000});
   await page.$eval('.chip-target',e=>e.click());
@@ -627,7 +627,7 @@ for(const closeDrawer of [false,true])test(`a pending pin cannot override the la
     await page.$$eval('.board-card .pin-btn', nodes => nodes.slice(0,2).forEach(node=>node.click()));
     await page.waitForFunction(()=>document.querySelectorAll('.chip-target').length===2);
     await page.$eval('.palette-header button', node=>node.click());
-    await click(page,'Color library');
+    await click(page,'Color Library');
     await page.waitForSelector('[id="board-card-color:17"]');
     await page.$eval('button[aria-label="Open palette"]', node=>node.click());
     options.inventoryGate = new Promise(resolve=>{release=resolve});
@@ -771,7 +771,7 @@ test('filter action uses readable contrast in all three FilaMan themes', async (
 });
 
 for (const language of ['en','de','fr']) test(`${language}: guide and controls render in the FilaMan language`,async()=>{
- const names={en:{guide:'Filaman Swatch Guide',pinning:'Pinning',palette:'Pinned palette',clear:'Clear palette',details:'Details',changes:"What's New"},de:{guide:'Filaman Swatch Anleitung',pinning:'Anheften',palette:'Gepinnte Palette',clear:'Palette leeren',details:'Details',changes:"Was gibt's Neues"},fr:{guide:'Guide Filaman Swatch',pinning:'Épinglage',palette:'Palette',clear:'Vider la palette',details:'Détails',changes:'Nouveautés'}}[language];
+ const names={en:{guide:'FilaMan Swatch Guide',pinning:'Pinning',palette:'Pinned palette',clear:'Clear palette',details:'Details',changes:"What's New"},de:{guide:'FilaMan Swatch Anleitung',pinning:'Anheften',palette:'Gepinnte Palette',clear:'Palette leeren',details:'Details',changes:"Was gibt's Neues"},fr:{guide:'Guide FilaMan Swatch',pinning:'Épinglage',palette:'Palette',clear:'Vider la palette',details:'Détails',changes:'Nouveautés'}}[language];
  const {page,errors,close}=await open({language});try{
   await page.waitForSelector('.pin-btn');
   assert.ok(await page.$eval('.pin-btn',e=>e.title.length>20));
@@ -787,17 +787,22 @@ for (const language of ['en','de','fr']) test(`${language}: guide and controls r
   assert.ok(await page.$('[data-color-search]'));
   assert.equal(await page.$eval('nav button[data-guide]',e=>e.getAttribute('aria-label')),names.guide);
   assert.ok(await page.$('nav button[data-guide] svg.lucide-book-open'));
+  await page.setViewport({width:1920,height:1080});
   await page.focus('nav button[data-guide]');
   await page.keyboard.press('Enter');
   await page.waitForSelector('[data-slot="dialog-content"] [data-guide-section="harmonies"]');
+  await page.waitForFunction(()=>document.querySelector('[data-slot="dialog-content"]')?.getAnimations({subtree:true}).every(animation=>animation.playState!=='running'));
   assert.ok(await page.$eval('[data-slot="dialog-content"]',e=>!e.textContent.includes('guide.')));
   assert.equal(await page.$eval('[data-slot="dialog-content"] h2',e=>e.textContent.trim()),names.guide);
   assert.equal(await page.$$eval('[data-slot="dialog-content"] h4',headings=>headings.length),0);
   assert.ok(await page.$$eval('.guide-section h3',headings=>headings.every(heading=>getComputedStyle(heading).textAlign==='left' && !/^\d/.test(heading.textContent.trim()))));
   assert.ok(await page.$$eval('[data-color-lesson] dt',titles=>titles.every(title=>!!title.lastElementChild?.querySelector('svg'))));
   assert.equal(await page.$$eval('[data-color-lesson] dt svg',icons=>new Set(icons.map(icon=>Math.round(icon.getBoundingClientRect().right))).size),1);
-  assert.ok(await page.$eval('[data-slot="dialog-content"]',e=>e.getBoundingClientRect().width>=800),'desktop guide should use the available width');
-  assert.ok(await page.$eval('.guide-body',e=>e.scrollHeight>e.clientHeight && e.clientHeight>100));
+  assert.ok(await page.$eval('[data-slot="dialog-content"]',e=>e.getBoundingClientRect().width>=1150),'desktop guide should use the available width');
+  const guideOverflow=await page.$eval('.guide-body',e=>e.scrollHeight-e.clientHeight);
+  assert.ok(guideOverflow<=1,`guide fits a 1920×1080 desktop (overflow ${guideOverflow}px)`);
+  assert.ok(await page.$eval('.guide-logo',e=>e.classList.contains('lucide-palette') && e.getBoundingClientRect().left>e.closest('.flex').querySelector('h2').getBoundingClientRect().right));
+  if(process.env.CAPTURE_GUIDE)await page.screenshot({path:`${process.env.CAPTURE_GUIDE}/guide-desktop-${language}.png`});
   assert.equal(await page.$$eval('.guide-section',sections=>sections.slice(0,-1).filter(section=>parseFloat(getComputedStyle(section).borderBottomWidth)>0).length),5);
   assert.ok(await page.$$eval('[data-color-lesson]',rows=>rows.every(row=>{const title=row.querySelector('dt'),copy=row.querySelector('dd');const content=row.closest('section').querySelector('p').getBoundingClientRect();return title.getBoundingClientRect().right<copy.getBoundingClientRect().left && Math.abs(copy.getBoundingClientRect().left-content.left)<1 && getComputedStyle(title).textAlign==='right';})),'color-mode titles should be right aligned in the left column, beside their descriptions');
   assert.ok(await page.$eval('[data-guide-section=palette] h3',(e,title)=>e.textContent.trim().endsWith(title),names.pinning));
@@ -806,8 +811,10 @@ for (const language of ['en','de','fr']) test(`${language}: guide and controls r
   assert.ok(await page.$$eval('[data-slot="dialog-content"] [data-color-lesson] dd',items=>items.every(item=>item.textContent.length>30)));
   for(const icon of ['circle-dot','arrow-left-right','blend','triangle','split'])assert.ok(await page.$(`[data-color-lesson] dt svg.lucide-${icon}[aria-hidden=true]`));
   assert.ok(await page.$('[data-guide-section=browse] .color-library-icon[aria-hidden=true]'));
-  assert.ok(await page.$('#discovery-tab-catalog .color-library-icon[aria-hidden=true]'));
-  assert.ok(await page.$('nav .app-brand .color-library-icon[aria-hidden=true]'));
+  assert.ok(await page.$('#discovery-tab-catalog svg.color-library-icon[aria-hidden=true]'));
+  assert.ok(await page.$('[data-guide-section=filter] .color-wheel-icon[aria-hidden=true]'));
+  assert.ok(await page.$('[data-color-search] .color-wheel-icon[aria-hidden=true]'));
+  assert.ok(await page.$('nav .app-brand svg.lucide-palette[aria-hidden=true]'));
   for(const icon of ['boxes','search','arrow-up','arrow-down','layout-grid','gallery-horizontal','pin','pin-off','bookmark','trash-2'])assert.ok(await page.$(`[data-guide-section] li svg.lucide-${icon}[aria-hidden=true]`));
   await page.keyboard.press('Escape');
   await page.waitForSelector('[data-slot="dialog-content"]',{hidden:true});
@@ -822,6 +829,7 @@ for (const language of ['en','de','fr']) test(`${language}: guide and controls r
   await page.keyboard.press('Enter');
   await page.waitForSelector('[data-slot="dialog-content"] [data-guide-section="palette"]');
   assert.ok(await page.$eval('[data-slot="dialog-content"]',e=>e.getBoundingClientRect().width<=innerWidth));
+  assert.ok(await page.$eval('.guide-body',e=>e.scrollHeight>e.clientHeight && getComputedStyle(e).scrollbarWidth==='thin'),'mobile guide retains a thin scrollbar');
   assert.ok(await page.$eval('.guide-footer button',e=>{const rect=e.getBoundingClientRect();return rect.top>=0 && rect.bottom<=innerHeight;}),'Close must remain visible without scrolling');
   await page.waitForFunction(()=>document.querySelector('[data-slot="dialog-content"]')?.getAnimations({subtree:true}).every(animation=>animation.playState!=='running'));
   if(process.env.CAPTURE_GUIDE)await page.screenshot({path:`${process.env.CAPTURE_GUIDE}/guide-${language}.png`});
@@ -836,7 +844,7 @@ test('host language remains selected after focus refresh and updates an open gui
   await typeSearch(frame,'Transparent');
   await frame.click('nav button[data-guide]');
   await frame.waitForSelector('[data-slot="dialog-content"] [data-guide-section=harmonies]');
-  for(const [language,title] of [['de','Filaman Swatch Anleitung'],['fr','Guide Filaman Swatch'],['en','Filaman Swatch Guide']]){
+  for(const [language,title] of [['de','FilaMan Swatch Anleitung'],['fr','Guide FilaMan Swatch'],['en','FilaMan Swatch Guide']]){
    await page.evaluate(language=>document.documentElement.lang=language,language);
    await frame.waitForFunction(language=>document.documentElement.lang===language,{},language);
    await frame.evaluate(()=>window.dispatchEvent(new Event('focus')));
@@ -887,7 +895,7 @@ test('native color sidebar narrows cards, filters all stops, restores state, and
   assert.ok(new URL(page.url()).searchParams.has('cf'));
   await page.reload({waitUntil:'networkidle0'});await page.waitForFunction(()=>document.querySelectorAll('.card-name').length===1);
   assert.match(await page.$eval('.card-name',e=>e.textContent),/Red pair/);
-  await click(page,'Color library');await page.waitForFunction(()=>document.querySelectorAll('.card-name').length===3);
+  await click(page,'Color Library');await page.waitForFunction(()=>document.querySelectorAll('.card-name').length===3);
   await page.click('[data-color-search]');await page.type('#color-search-input','Transparent');
   await page.waitForFunction(()=>document.querySelectorAll('.card-name').length===1);
   await page.click('[data-clear-filters]');await page.waitForFunction(()=>document.querySelectorAll('.card-name').length===3);
@@ -976,7 +984,7 @@ test('filter controls share one desktop row; results and Add color belong to tab
    await page.click(`#discovery-tab-${mode}`);
    const layout=await page.evaluate(()=>{
     const box=selector=>document.querySelector(selector).getBoundingClientRect().toJSON();
-    return {views:box('.discovery-view-modes'),headers:box('.discovery-header-scroll'),count:box('.results-count'),tabs:box('.discovery-mode-row'),color:box('[data-color-search]')};
+    return {views:box('.discovery-view-modes'),headers:box('.discovery-header-scroll'),hue:box('.col-color'),count:box('.results-count'),tabs:box('.discovery-mode-row'),color:box('[data-color-search]')};
    });
    assert.ok(await page.$eval('.discovery-controls',e=>e.getBoundingClientRect().height<=49),'stacking controls must not grow the row');
    assert.ok(await page.$eval('.col-name',cell=>{const label=document.createRange();label.selectNodeContents(cell.firstChild);return cell.querySelector('.fm-header-filter-wrap').getBoundingClientRect().top>=label.getBoundingClientRect().bottom;}),'buttons belong below the label');
@@ -987,7 +995,7 @@ test('filter controls share one desktop row; results and Add color belong to tab
    assert.ok(layout.headers.right<=layout.color.left+1);
    assert.ok(Math.abs(layout.count.right-layout.tabs.right)<1);
    assert.ok(Math.abs(cy(layout.count)-cy(layout.tabs))<2);
-   assert.ok(await page.$eval('[data-color-search]',e=>Math.abs(e.getBoundingClientRect().right-e.parentElement.getBoundingClientRect().right)<1));
+   assert.ok(layout.color.left>=layout.hue.right && layout.color.left-layout.hue.right<=13,'Color search sits beside Hue');
    if(mode==='catalog')assert.ok(await page.$eval('[data-add-color]',e=>{const row=e.closest('.discovery-mode-row');return !!row&&e.getBoundingClientRect().right<=row.querySelector('.results-count').getBoundingClientRect().left;}));
   }
   await typeSearch(page,'Transparent');await page.waitForSelector('[data-clear-filters]');

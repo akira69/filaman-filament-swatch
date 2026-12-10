@@ -37,8 +37,9 @@
               <div>
                 <button type="button" class="card-name w-full text-left" :title="isCatalog ? filament.name : undefined" @click.stop="$emit('selectFilament', filament)">{{ filament.name }}</button>
                 <div v-if="filament.kind === 'inventory'" class="card-sub">
-                  <VendorLogoBadge v-if="filament.vendor || filament.logoUrl" :vendor-name="filament.vendor ?? ''" :logo-url="filament.logoUrl" />
-                  <span class="card-material">{{ filament.material }}</span>
+                  <VendorLogoBadge :vendor-name="filament.vendor ?? ''" :logo-url="filament.logoUrl">
+                    <span v-if="filament.material" class="card-material">{{ ' ' + filament.material }}</span>
+                  </VendorLogoBadge>
                 </div>
               </div>
 
@@ -485,9 +486,6 @@ const minimapStyle = swatchStyle;
 
 .card-sub {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 5px;
   font-size: 11px;
   color: rgb(var(--text-muted));
   line-height: 1.3;

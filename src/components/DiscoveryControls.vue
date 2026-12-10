@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { GalleryHorizontal, LayoutGrid, Plus, ChevronLeft, ChevronRight } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import ColorWheelIcon from './ColorWheelIcon.vue';
-import ClearFilterIcon from './ClearFilterIcon.vue';
+import ClearFiltersButton from './ClearFiltersButton.vue';
 import { type DiscoveryFilters, type FilamentCard } from '@/composables/useFilaments';
 import { filterKeys,loadNativeFilters,readColumnFilters,type NativeFilterModule,type ColumnFilter,type HeaderDefinition } from '@/filaman/color-search';
+import { harmonyIcons } from '@/filaman/color-harmony-icons';
 import { openNativeColorEditor } from '@/filaman/native-color-editor';
 import type { DiscoveryMode } from '@/types/discovery';
 const props=defineProps<{mode:DiscoveryMode;filters:DiscoveryFilters;items:FilamentCard[];viewMode:string;open:boolean;colorHost:HTMLElement|null;addColorHost:HTMLElement|null;active:boolean}>();
@@ -14,6 +15,8 @@ const emit=defineEmits<{(e:'toggleColor'):void;(e:'changeView',mode:'board'|'car
 const {t,locale}=useI18n();
 const table=ref<HTMLTableElement>();const portal=ref<HTMLElement>();
 const ready=ref(false);const error=ref(false);const editorOpen=ref(false);
+const searchHarmonyModes = { single: 'similar', complementary: 'complementary', triadic: 'triadic' } as const;
+const harmonyLabels = shallowRef<{ label: HTMLLabelElement; icon: keyof typeof harmonyIcons }[]>([]);
 let module:NativeFilterModule|undefined,controller:ReturnType<NativeFilterModule['initHeaderColumnFilters']>|undefined,abort:AbortController|undefined,wheelPanel:HTMLElement|null=null,closeEditor:(()=>void)|undefined;
 const keys=computed(()=>filterKeys(props.mode).filter(key=>key!=='color'));
 const label=(key:string)=>key==='name'?t('filters.sortNameAsc'):key==='scope'?t('filters.inventoryScope'):t(`filters.${key}`);
@@ -26,6 +29,7 @@ const columns=()=>{
  }
  return current;
 };
+const colorFilterActive = computed(() => props.filters.color !== 'all' || (ready.value && Boolean(columns().color)));
 function save(key:string,value:ColumnFilter){
  if(!module)return;const current=readColumnFilters(props.filters.columnFilters,props.mode,module);
  const legacy=legacyFields[key as keyof typeof legacyFields];if(legacy==='inventoryScope')props.filters.inventoryScope='filaments';else if(legacy)props.filters[legacy]='all';
@@ -63,6 +67,10 @@ async function build(){
   if(definition.key==='color'){
    wheelPanel=panel;panel.removeAttribute('role');panel.removeAttribute('aria-label');
    panel.remove();props.colorHost?.append(panel);
+   harmonyLabels.value = Object.entries(searchHarmonyModes).flatMap(([mode, icon]) => {
+    const label = panel.querySelector(`[data-color-harmony="${mode}"]`)?.closest('label');
+    return label ? [{ label, icon }] : [];
+   });
   }else portal.value.append(panel);
  }
  sync();
@@ -93,11 +101,24 @@ onMounted(load);onBeforeUnmount(()=>{abort?.abort();closeEditor?.();});
     <th class="native-color-anchor" hidden/>
    </tr></thead></table>
   </div>
-  <button type="button" data-color-search class="color-search-button" :aria-expanded="open" aria-controls="color-search-input" :disabled="!ready" @click="emit('toggleColor')"><ColorWheelIcon class="size-[19px]"/><span>{{t('discovery.colorSearch')}}</span><span v-if="columns().color || filters.color!=='all'" class="size-1.5 rounded-full bg-current"/><component :is="open?ChevronLeft:ChevronRight" :size="15" aria-hidden="true"/></button>
-  <Button v-if="active" data-clear-filters variant="ghost" size="sm" :aria-label="t('actions.clearFilters')" :title="t('actions.clearFilters')" @click="emit('clear')"><ClearFilterIcon/><span class="clear-filter-label">{{t('actions.clearFilters')}}</span></Button>
+  <button type="button" data-color-search class="color-search-button" :aria-expanded="open" aria-controls="color-search-input"
+    :aria-describedby="colorFilterActive ? 'color-search-filter-status' : undefined" :disabled="!ready" @click="emit('toggleColor')">
+   <ColorWheelIcon class="size-[19px]" />
+   <span>{{ t('discovery.colorSearch') }}</span>
+   <svg data-color-filter-icon :data-active="colorFilterActive" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15"
+     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 5h18l-7 8v5l-4 2v-7L3 5z" />
+   </svg>
+   <component :is="open ? ChevronLeft : ChevronRight" :size="15" aria-hidden="true" />
+  </button>
+  <span v-if="colorFilterActive" id="color-search-filter-status" hidden>{{ t('discovery.colorFilterActive') }}</span>
+  <ClearFiltersButton v-if="active" data-clear-filters @click="emit('clear')" />
  </div>
  <p v-if="error" class="text-sm text-muted-foreground" role="alert">{{t('discovery.controlsUnavailable')}} <Button variant="ghost" size="sm" @click="ready?addColor():load()">{{t('app.retry')}}</Button></p>
  <Teleport v-if="addColorHost" :to="addColorHost"><Button v-if="mode==='catalog'" data-add-color variant="outline" size="sm" :aria-label="t('discovery.addColor')" :title="t('discovery.addColor')" :disabled="editorOpen" @click="addColor"><Plus :size="15" aria-hidden="true"/><span class="hidden sm:inline">{{t('discovery.addColor')}}</span></Button></Teleport>
+ <Teleport v-for="{ label, icon } in harmonyLabels" :key="icon" :to="label">
+  <component :is="harmonyIcons[icon]" :size="13" class="shrink-0" aria-hidden="true" />
+ </Teleport>
  <Teleport to="body"><div ref="portal" class="swatch-native-controls"/></Teleport>
 </template>
 <style>
@@ -108,8 +129,12 @@ onMounted(load);onBeforeUnmount(()=>{abort?.abort();closeEditor?.();});
 .discovery-headers th:last-of-type{padding-right:0}.discovery-headers th[hidden]{display:none}
 .discovery-headers .fm-header-filter-wrap{display:flex;margin-left:0}
 .discovery-headers .fm-header-filter-wrap button{padding:2px}
-.discovery-view-modes{display:flex;gap:3px;flex:none;margin-inline-end:20px}.discovery-controls>[data-clear-filters],.color-search-button{flex:none}
-.color-search-button{display:flex;align-items:center;gap:8px;min-height:36px;border:1px solid color-mix(in srgb,var(--primary) 55%,var(--border));border-radius:8px;background:color-mix(in srgb,var(--primary) 16%,var(--background));color:var(--foreground);padding:6px 11px;font-size:12px;font-weight:600;white-space:nowrap}
-.color-search-button[aria-expanded=true]{background:color-mix(in srgb,var(--primary) 30%,var(--background))}.color-search-button:disabled{opacity:.4}.color-search-button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
-@media(max-width:700px){.discovery-view-modes{margin-inline-end:0}.discovery-controls{gap:8px;flex-wrap:wrap}.discovery-header-scroll{order:5;flex-basis:100%}.discovery-controls .clear-filter-label{display:none}.color-search-button{gap:6px;padding:6px 9px}}
+.discovery-view-modes{display:flex;gap:3px;flex:none;margin-inline-end:20px}.color-search-button{flex:none}
+.color-search-button{display:flex;align-items:center;gap:8px;min-height:36px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--muted-foreground);padding:6px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+.color-search-button:hover:not(:disabled){color:var(--foreground)}
+.color-search-button[aria-expanded=true]{border-color:color-mix(in srgb,var(--primary) 55%,var(--border));background:color-mix(in srgb,var(--primary) 30%,var(--background));color:var(--foreground)}
+[data-color-filter-icon]{color:var(--muted-foreground)}
+[data-color-filter-icon][data-active=true]{color:var(--accent)}
+.color-search-button:disabled{opacity:.4}.color-search-button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+@media(max-width:700px){.discovery-view-modes{margin-inline-end:0}.discovery-controls{gap:8px;flex-wrap:wrap}.discovery-header-scroll{order:5;flex-basis:100%}.color-search-button{gap:6px;padding:6px 9px}}
 </style>

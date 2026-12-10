@@ -137,6 +137,7 @@
     "edit": "Ouvrir dans FilaMan",
     "usage": "{count} affectations de couleur",
     "colorSearch": "Recherche de couleurs",
+    "colorFilterActive": "Filtre de couleur actif",
     "colorSearchHint": "Trouvez une teinte. Explorez une gamme.",
     "searchColors": "Rechercher des couleurs",
     "colorSearchPlaceholder": "Nom de couleur ou code hex…",

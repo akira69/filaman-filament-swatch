@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n';
 import { X } from 'lucide-vue-next';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import ClearFilterIcon from './ClearFilterIcon.vue';
+import ClearFiltersButton from './ClearFiltersButton.vue';
 import type { DiscoveryFilters } from '@/composables/useFilaments';
 const props=defineProps<{open:boolean;filters:DiscoveryFilters;count:string;mode:string;active:boolean}>();
 const emit=defineEmits<{(e:'close'):void;(e:'clear'):void;(e:'host',host:HTMLElement|null):void}>();
@@ -32,7 +32,7 @@ function focusSearch(event:Event){event.preventDefault();void nextTick(()=>searc
     <div v-if="filters.color!=='all'" class="mb-3 flex items-center justify-between gap-2 text-xs"><span>{{t('detail.color')}}: {{filters.color}}</span><Button variant="ghost" size="icon-sm" :aria-label="t('actions.clearFilters')" @click="filters.color='all'"><X :size="14" aria-hidden="true"/></Button></div>
     <div :ref="setHost" class="swatch-native-controls swatch-color-panel"/>
    </div>
-   <footer class="flex items-center justify-between gap-2 border-t px-4 py-2 text-xs"><span>{{count}}</span><Button v-if="active" variant="ghost" size="sm" @click="emit('clear')"><ClearFilterIcon/>{{t('actions.clearFilters')}}</Button></footer>
+   <footer class="flex items-center justify-between gap-2 border-t px-4 py-2 text-xs"><span>{{count}}</span><ClearFiltersButton v-if="active" @click="emit('clear')" /></footer>
   </DialogContent>
  </Dialog>
 </template>
@@ -43,6 +43,7 @@ function focusSearch(event:Event){event.preventDefault();void nextTick(()=>searc
 .swatch-color-panel .fm-header-color-modes{grid-template-columns:repeat(4,minmax(0,1fr))}
 .swatch-color-panel .fm-header-color-default{grid-column:auto}
 .swatch-color-panel .fm-header-color-neutral-swatch{flex-shrink:0}
+.swatch-color-panel .fm-header-color-harmonies{justify-content:space-evenly;gap:6px 0}
 .swatch-native-controls{--bg-elevated:var(--popover);--bg-soft:var(--muted);--text:var(--foreground);--text-muted:var(--muted-foreground);--accent:var(--primary);--accent-3:var(--primary);--focus-ring:var(--ring)}
 .swatch-native-controls .fm-header-filter-panel{max-width:calc(100vw - 16px);z-index:60}
 .native-color-editor-frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:1000}

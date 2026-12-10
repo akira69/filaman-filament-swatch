@@ -471,6 +471,7 @@
     "edit": "In FilaMan öffnen",
     "usage": "{count} Farbzuordnungen",
     "colorSearch": "Farbsuche",
+    "colorFilterActive": "Farbfilter aktiv",
     "colorSearchHint": "Farbton finden. Farbbereich erkunden.",
     "searchColors": "Farben suchen",
     "colorSearchPlaceholder": "Farbname oder Hex…",

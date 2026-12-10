@@ -2,8 +2,9 @@
 import ColorLibraryIcon from "@/components/ColorLibraryIcon.vue";
 import ColorWheelIcon from "@/components/ColorWheelIcon.vue";
 import { useI18n } from 'vue-i18n';
-import { ArrowDown, ArrowLeftRight, ArrowUp, Blend, BookOpen, Bookmark, Boxes, CircleDot, GalleryHorizontal, LayoutGrid, Palette, Pin, PinOff, Search, Split, Trash2, Triangle } from 'lucide-vue-next';
+import { ArrowDown, ArrowUp, BookOpen, Bookmark, Boxes, GalleryHorizontal, LayoutGrid, Palette, Pin, PinOff, Search, Trash2 } from 'lucide-vue-next';
 import { harmonyModes } from '@/filaman/color-harmonies';
+import { harmonyIcons } from '@/filaman/color-harmony-icons';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
@@ -17,7 +18,6 @@ const sectionControls = {
   views: [[LayoutGrid, 'actions.viewBoard'], [GalleryHorizontal, 'actions.viewCarousel']],
   palette: [[Pin, 'actions.pin'], [PinOff, 'actions.unpin'], [Bookmark, 'actions.openPalette'], [Trash2, 'actions.clearPalette']],
 } as const;
-const modeIcons = { similar: CircleDot, complementary: ArrowLeftRight, analogous: Blend, triadic: Triangle, 'split-complementary': Split };
 </script>
 
 <template>
@@ -55,7 +55,7 @@ const modeIcons = { similar: CircleDot, complementary: ArrowLeftRight, analogous
                 class="grid gap-2 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
                 <dt class="flex items-start gap-2 font-medium sm:justify-end sm:text-right">
                   <span class="min-w-0">{{ t(`detail.${mode === 'split-complementary' ? 'split' : mode}`) }}</span>
-                  <span class="shrink-0 rounded-md bg-muted p-1"><component :is="modeIcons[mode]" class="size-4" aria-hidden="true" /></span>
+                  <span class="shrink-0 rounded-md bg-muted p-1"><component :is="harmonyIcons[mode]" class="size-4" aria-hidden="true" /></span>
                 </dt>
                 <dd class="ml-4 text-muted-foreground sm:ml-0">{{ t(`guide.${mode}`) }}</dd>
               </div>

@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, inject, onBeforeUnmount, onMounted, ref, shallowRef, watch, type Ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { ArrowLeftRight, Blend, CircleDot, Pin, PinOff, Split, Triangle } from 'lucide-vue-next';
+import { Pin, PinOff } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
 import type { FilamentCard } from '@/composables/useFilaments';
 import { harmonyModes, loadColorHarmonyWheel, type HarmonyResult } from '@/filaman/color-harmonies';
+import { harmonyIcons } from '@/filaman/color-harmony-icons';
 import { getFlatSwatchStyle } from '@/lib/swatchUtils';
 
 const props = defineProps<{
@@ -39,7 +40,6 @@ const modeLabels = {
   triadic: 'triadic', 'split-complementary': 'split',
 };
 const [, ...hueModes] = harmonyModes;
-const modeIcons = { complementary: ArrowLeftRight, analogous: Blend, triadic: Triangle, 'split-complementary': Split };
 const groups = computed(() => result.value?.groups.map(group => {
   const label = group.offset === 0 ? 'referenceRange' : modeLabels[result.value!.mode];
   return {
@@ -89,14 +89,14 @@ onBeforeUnmount(() => wheel?.destroy());
     <div v-if="available" class="harmony-modes" role="group" :aria-label="t('detail.colorHarmonies')">
       <Button type="button" variant="outline" size="sm" class="harmony-mode harmony-mode-primary"
         data-harmony-mode="similar" :aria-pressed="result?.mode === 'similar'" @click="wheel?.update({mode: 'similar'})">
-        <CircleDot :size="17" aria-hidden="true" />
+        <component :is="harmonyIcons.similar" :size="17" aria-hidden="true" />
         {{ t('detail.similar') }}
       </Button>
       <div class="hue-modes">
         <Button v-for="mode in hueModes" :key="mode" type="button" variant="outline" size="sm" class="harmony-mode"
           :data-harmony-mode="mode" :title="t(`detail.${modeLabels[mode]}`)" :aria-label="t(`detail.${modeLabels[mode]}`)"
           :aria-pressed="result?.mode === mode" @click="wheel?.update({mode})">
-          <component :is="modeIcons[mode]" :size="18" aria-hidden="true" />
+          <component :is="harmonyIcons[mode]" :size="18" aria-hidden="true" />
         </Button>
       </div>
       <p v-if="result" class="mode-label" :class="{ invisible: result.mode === 'similar' }">

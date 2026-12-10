@@ -472,6 +472,7 @@
     "edit": "Open in FilaMan",
     "usage": "{count} color assignments",
     "colorSearch": "Color search",
+    "colorFilterActive": "Color filter active",
     "colorSearchHint": "Find a shade. Explore a range.",
     "searchColors": "Search colors",
     "colorSearchPlaceholder": "Color name or hex…",

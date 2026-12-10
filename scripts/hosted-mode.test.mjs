@@ -153,9 +153,17 @@ test('inventory forbidden still permits catalog discovery',async()=>{
 });
 test('native logo and linked spool use shared reel without losing alpha zero',async()=>{
  const {page,errors,close}=await open();try{
- const centers=await page.$$eval('[id="board-card-filament:17"] :is(.vendor-logo,.vendor-identity,.card-material)',
-  nodes=>nodes.map(node=>{const {top,height}=node.getBoundingClientRect();return top+height/2;}));
- assert.equal(centers.length,3);assert.ok(Math.max(...centers)-Math.min(...centers)<1);
+ const card='[id="board-card-filament:17"]';
+ for (const width of [1400, 390]) {
+  await page.setViewport({width, height: 900});
+  const [logo, vendor, material] = await page.$$eval(`${card} :is(.vendor-logo,.vendor-identity > span)`,
+   nodes => nodes.map(node => node.getBoundingClientRect().toJSON()));
+  assert.equal(material.bottom, vendor.bottom);
+  assert.ok(material.left >= vendor.right);
+  assert.ok(Math.abs((logo.top + logo.height / 2) - (vendor.top + vendor.height / 2)) < 1);
+  if (process.env.CAPTURE_SWATCH) await (await page.$(card)).screenshot({path: `${process.env.CAPTURE_SWATCH}/manufacturer-material-${width}.png`});
+ }
+ await page.setViewport({width: 1400, height: 900});
  await page.$eval('[id="board-card-filament:17"]',e=>e.click());await page.waitForSelector('.detail-panel',{timeout:3000}).catch(e=>{throw new Error(`${e.message}: ${errors.join('; ')}`)});
  assert.equal(await page.$eval('.detail-panel img',e=>new URL(e.src).pathname),'/api/v1/manufacturers/1/logo');
  assert.equal(await page.$eval('.spool-id',e=>e.getAttribute('href')),'/spools/17');assert.equal(await page.$eval('.spool-id',e=>e.target),'_top');
@@ -762,7 +770,8 @@ test('filter action uses readable contrast in all three FilaMan themes', async (
      },0);
     };
     const {color,backgroundColor}=getComputedStyle(button);
-    const values=[luminance(color),luminance(backgroundColor)].sort((a,b)=>b-a);
+    const background = backgroundColor === 'rgba(0, 0, 0, 0)' ? getComputedStyle(document.body).backgroundColor : backgroundColor;
+    const values=[luminance(color),luminance(background)].sort((a,b)=>b-a);
     return (values[0]+.05)/(values[1]+.05);
    });
    assert.ok(contrast>=4.5,`${theme}: ${contrast.toFixed(2)}:1`);
@@ -974,6 +983,82 @@ test('inventory scope sorts spool counts numerically',async()=>{
  }finally{await close();}
 });
 
+
+test('Color search highlights only while open and distributes harmony labels and icons evenly', async () => {
+ const {page, close} = await open();
+ const toggle = '[data-color-search]';
+ const filterIcon = toggle + ' [data-color-filter-icon]';
+ const nativeFilterIcon = '.native-color-anchor .fm-header-filter-trigger svg';
+ const panel = '.swatch-color-sidebar';
+ const modes = '.swatch-color-panel .fm-header-color-harmonies label';
+ try {
+  await page.waitForSelector(toggle + ':not(:disabled)');
+  const nativePath = await page.$eval(nativeFilterIcon + ' path', path => path.getAttribute('d'));
+  assert.equal(await page.$eval(filterIcon + ' path', path => path.getAttribute('d')), nativePath);
+  const stroke = selector => page.$eval(selector, el => getComputedStyle(el).stroke);
+  for (const theme of ['dark', 'light', 'brand']) {
+   for (const width of [1400, 390]) {
+    await page.setViewport({width, height: 900});
+    await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
+    const closedBorder = await page.$eval(toggle, el => getComputedStyle(el).borderTopColor);
+    const closedFill = await page.$eval(toggle, el => getComputedStyle(el).backgroundColor);
+    assert.equal(closedFill, 'rgba(0, 0, 0, 0)');
+    assert.equal(await page.$eval(filterIcon, el => el.getAttribute('fill')), 'none');
+    const inactiveStroke = await stroke(filterIcon);
+    assert.equal(inactiveStroke, await stroke(nativeFilterIcon));
+    if (process.env.CAPTURE_SWATCH) await page.screenshot({path: `${process.env.CAPTURE_SWATCH}/color-search-${theme}-${width}-closed.png`});
+    await page.click(toggle);
+    await page.waitForSelector(panel, {visible: true});
+    assert.equal(await page.$eval(toggle, el => el.getAttribute('aria-expanded')), 'true');
+    assert.notEqual(await page.$eval(toggle, el => getComputedStyle(el).backgroundColor), closedFill);
+    assert.notEqual(await page.$eval(toggle, el => getComputedStyle(el).borderTopColor), closedBorder);
+    assert.deepEqual(await page.$$eval(modes, labels => labels.map(label => {
+     const icon = label.lastElementChild;
+     const line = label.querySelector('.fm-color-harmony-name');
+     const iconName = [...(icon?.classList ?? [])].find(name => name.startsWith('lucide-'));
+     return [label.textContent.trim(), iconName, icon?.getAttribute('aria-hidden'), line && getComputedStyle(line).borderBottomWidth];
+    })), [
+     ['Single', 'lucide-circle-dot-icon', 'true', null],
+     ['Complementary', 'lucide-arrow-left-right-icon', 'true', '2px'],
+     ['Triadic', 'lucide-triangle-icon', 'true', '2px'],
+    ]);
+    const gaps = await page.$$eval(modes, labels => {
+     const row = labels[0].parentElement.getBoundingClientRect();
+     const [single, complementary, triadic] = labels.map(label => label.getBoundingClientRect());
+     return [single.left - row.left, complementary.left - single.right, triadic.left - complementary.right, row.right - triadic.right];
+    });
+    assert.ok(Math.min(...gaps) > 0 && Math.max(...gaps) - Math.min(...gaps) < 1);
+    await page.click('.swatch-color-panel [data-color-preset="blue"]');
+    await page.click('.swatch-color-panel [data-color-harmony="single"]');
+    await page.click(modes + ':has([data-color-harmony="triadic"]) svg');
+    assert.equal(await page.$eval('[data-color-harmony="triadic"]', el => el.checked), true);
+    const sidebarClear = panel + ' footer button';
+    const toolbarClear = '[data-clear-filters]';
+    for (const clear of [sidebarClear, toolbarClear]) {
+     assert.equal(await page.$eval(clear, el => el.getAttribute('aria-label')), 'Clear filters');
+     assert.equal(await page.$eval(clear, el => el.textContent.trim()), '');
+     assert.equal(await stroke(clear + ' svg'), await stroke(nativeFilterIcon));
+     assert.equal(await page.$eval(clear, el => getComputedStyle(el).borderRadius), '999px');
+    }
+    if (process.env.CAPTURE_SWATCH) await page.screenshot({path: `${process.env.CAPTURE_SWATCH}/color-search-${theme}-${width}-open.png`});
+    await page.keyboard.press('Escape');
+    await page.waitForSelector(panel, {hidden: true});
+    await page.waitForSelector('[data-slot="dialog-overlay"]', {hidden: true});
+    assert.equal(await page.$eval(toggle, el => el.getAttribute('aria-expanded')), 'false');
+    assert.equal(await page.$eval(toggle, el => getComputedStyle(el).borderTopColor), closedBorder);
+    assert.equal(await page.$eval(toggle, el => getComputedStyle(el).backgroundColor), closedFill);
+    assert.equal(await page.$eval(filterIcon, el => el.getAttribute('fill')), 'none');
+    assert.equal(await stroke(filterIcon), await stroke(nativeFilterIcon));
+    assert.notEqual(await stroke(filterIcon), inactiveStroke);
+    assert.equal(await page.$eval('#color-search-filter-status', el => el.textContent), 'Color filter active');
+    if (process.env.CAPTURE_SWATCH) await page.screenshot({path: `${process.env.CAPTURE_SWATCH}/color-search-${theme}-${width}-filtered.png`});
+    await page.click(toolbarClear);
+    await page.waitForSelector(filterIcon + '[data-active="false"]', {timeout: 5000});
+    assert.equal(await stroke(filterIcon), inactiveStroke);
+   }
+  }
+ } finally { await close(); }
+});
 
 test('filter controls share one desktop row; results and Add color belong to tabs',async()=>{
  const {page,close}=await open();try{
